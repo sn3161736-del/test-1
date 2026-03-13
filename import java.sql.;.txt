@@ -1,0 +1,102 @@
+import java.sql.*;
+
+public class EmployeeManagement {
+
+    // Database connection details
+    private static final String DB_URL = "jdbc:mysql://localhost:3306/TEST";
+    private static final String USER = "your_username"; // Replace with your MySQL username
+    private static final String PASS = "your_password"; // Replace with your MySQL password
+
+    public static void main(String[] args) {
+        try {
+            // Ensure the JDBC driver is loaded (optional for modern JDBC, but good practice)
+            Class.forName("com.mysql.cj.jdbc.Driver");
+
+            // Use try-with-resources to ensure all resources (Connection, PreparedStatement, ResultSet) are closed automatically
+            try (Connection conn = DriverManager.getConnection(DB_URL, USER, PASS)) {
+                System.out.println("Database connected successfully!");
+
+                // Insert two employee records
+                insertEmployees(conn);
+
+                // Update the salary of one employee
+                updateEmployeeSalary(conn);
+
+                // Retrieve and display all employees
+                displayAllEmployees(conn);
+
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        } catch (ClassNotFoundException e) {
+            System.out.println("MySQL JDBC Driver not found.");
+            e.printStackTrace();
+        }
+    }
+
+    /**
+     * Inserts two employee records into the employee table.
+     * @param conn The database connection.
+     * @throws SQLException
+     */
+    private static void insertEmployees(Connection conn) throws SQLException {
+        String insertSQL = "INSERT INTO employee (id, name, department, salary) VALUES (?, ?, ?, ?)";
+        try (PreparedStatement pstmt = conn.prepareStatement(insertSQL)) {
+            
+            // First employee (E1)
+            pstmt.setInt(1, 101);
+            pstmt.setString(2, "Alice Smith");
+            pstmt.setString(3, "Engineering");
+            pstmt.setInt(4, 75000);
+            pstmt.executeUpdate();
+            
+            // Second employee (E2)
+            pstmt.setInt(1, 102);
+            pstmt.setString(2, "Bob Johnson");
+            pstmt.setString(3, "Sales");
+            pstmt.setInt(4, 60000);
+            pstmt.executeUpdate();
+
+            System.out.println("Two employee records inserted successfully.");
+        }
+    }
+
+    /**
+     * Updates the salary of a specific employee.
+     * @param conn The database connection.
+     * @throws SQLException
+     */
+    private static void updateEmployeeSalary(Connection conn) throws SQLException {
+        String updateSQL = "UPDATE employee SET salary = ? WHERE name = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(updateSQL)) {
+            pstmt.setInt(1, 80000); // New salary
+            pstmt.setString(2, "Alice Smith"); // Employee to update
+            int rowsAffected = pstmt.executeUpdate();
+
+            System.out.println(rowsAffected + " row(s) updated.");
+        }
+    }
+
+    /**
+     * Retrieves and displays all employees from the employee table.
+     * @param conn The database connection.
+     * @throws SQLException
+     */
+    private static void displayAllEmployees(Connection conn) throws SQLException {
+        String selectSQL = "SELECT * FROM employee";
+        try (PreparedStatement pstmt = conn.prepareStatement(selectSQL);
+             ResultSet rs = pstmt.executeQuery()) {
+
+            System.out.println("\n--- Employee Records ---");
+            while (rs.next()) {
+                int id = rs.getInt("id");
+                String name = rs.getString("name");
+                String dept = rs.getString("department");
+                int salary = rs.getInt("salary");
+
+                System.out.println("ID: " + id + ", Name: " + name + ", Department: " + dept + ", Salary: " + salary);
+            }
+            System.out.println("------------------------\n");
+        }
+    }
+}
